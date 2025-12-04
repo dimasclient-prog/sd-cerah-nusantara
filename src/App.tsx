@@ -9,6 +9,7 @@ import Berita from "./pages/Berita";
 import Galeri from "./pages/Galeri";
 import Kontak from "./pages/Kontak";
 import ProfilTentang from "./pages/ProfilTentang";
+import StrukturOrganisasi from "./pages/StrukturOrganisasi";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,7 +28,7 @@ const App = () => (
           <Route path="/kontak" element={<Kontak />} />
           <Route path="/profil/tentang" element={<ProfilTentang />} />
           <Route path="/profil/visi-misi" element={<ProfilTentang />} />
-          <Route path="/profil/struktur" element={<ProfilTentang />} />
+          <Route path="/profil/struktur" element={<StrukturOrganisasi />} />
           <Route path="/profil/guru-staff" element={<ProfilTentang />} />
           <Route path="/akademik/kurikulum" element={<ProfilTentang />} />
           <Route path="/akademik/kalender" element={<ProfilTentang />} />
