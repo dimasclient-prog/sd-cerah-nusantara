@@ -1,12 +1,42 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { HeroSlider } from "@/components/home/HeroSlider";
+import { PPDBBanner } from "@/components/home/PPDBBanner";
+import { ProgramBanners } from "@/components/home/ProgramBanners";
+import { NewsSection } from "@/components/home/NewsSection";
+import { SchoolStats } from "@/components/home/SchoolStats";
+import { GalleryPreview } from "@/components/home/GalleryPreview";
+import { ContactCTA } from "@/components/home/ContactCTA";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      
+      <main className="flex-1">
+        {/* Hero Slider */}
+        <HeroSlider />
+        
+        {/* PPDB Banner */}
+        <PPDBBanner />
+        
+        {/* School Statistics */}
+        <SchoolStats />
+        
+        {/* Program Banners */}
+        <ProgramBanners />
+        
+        {/* News Section */}
+        <NewsSection />
+        
+        {/* Gallery Preview */}
+        <GalleryPreview />
+        
+        {/* Contact CTA */}
+        <ContactCTA />
+      </main>
+      
+      <Footer />
     </div>
   );
 };
