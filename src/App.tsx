@@ -10,6 +10,7 @@ import Galeri from "./pages/Galeri";
 import Kontak from "./pages/Kontak";
 import ProfilTentang from "./pages/ProfilTentang";
 import StrukturOrganisasi from "./pages/StrukturOrganisasi";
+import Kurikulum from "./pages/Kurikulum";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,7 +31,7 @@ const App = () => (
           <Route path="/profil/visi-misi" element={<ProfilTentang />} />
           <Route path="/profil/struktur" element={<StrukturOrganisasi />} />
           <Route path="/profil/guru-staff" element={<ProfilTentang />} />
-          <Route path="/akademik/kurikulum" element={<ProfilTentang />} />
+          <Route path="/akademik/kurikulum" element={<Kurikulum />} />
           <Route path="/akademik/kalender" element={<ProfilTentang />} />
           <Route path="/akademik/jadwal" element={<ProfilTentang />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
