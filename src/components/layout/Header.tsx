@@ -7,7 +7,7 @@ const navigation = [
   { name: "Beranda", href: "/" },
   {
     name: "Profil",
-    href: "/profil",
+    href: "#",
     children: [
       { name: "Tentang Sekolah", href: "/profil/tentang" },
       { name: "Visi & Misi", href: "/profil/visi-misi" },
@@ -17,7 +17,7 @@ const navigation = [
   },
   {
     name: "Akademik",
-    href: "/akademik",
+    href: "#",
     children: [
       { name: "Kurikulum", href: "/akademik/kurikulum" },
       { name: "Kalender Akademik", href: "/akademik/kalender" },
