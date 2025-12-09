@@ -39,8 +39,8 @@ export function Footer() {
                 <GraduationCap className="w-6 h-6 text-primary-foreground" />
               </div>
               <div>
-                <h3 className="font-bold text-lg">SD Negeri 1</h3>
-                <p className="text-sm text-background/70">Kota Contoh</p>
+                <h3 className="font-bold text-lg">SD Terbaik Indonesia</h3>
+                <p className="text-sm text-background/70">Madura Pamekasan</p>
               </div>
             </div>
             <p className="text-sm text-background/80 leading-relaxed mb-4">
@@ -114,7 +114,7 @@ export function Footer() {
                 <MapPin className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
                 <span className="text-sm text-background/70">
                   Jl. Pendidikan No. 123, Kelurahan Contoh,
-                  Kecamatan Contoh, Kota Contoh 12345
+                  Kecamatan Contoh, Madura Pamekasan 12345
                 </span>
               </li>
               <li className="flex items-center gap-3">
@@ -151,10 +151,10 @@ export function Footer() {
         <div className="container-school py-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-2 text-sm text-background/60">
             <p>
-              © {new Date().getFullYear()} SD Negeri 1 Kota Contoh. Hak Cipta Dilindungi.
+              © {new Date().getFullYear()} SD Terbaik Indonesia Madura Pamekasan. Hak Cipta Dilindungi.
             </p>
             <p>
-              Dinas Pendidikan Kota Contoh
+              Dinas Pendidikan Madura Pamekasan
             </p>
           </div>
         </div>

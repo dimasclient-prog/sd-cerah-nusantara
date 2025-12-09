@@ -73,10 +73,10 @@ export function Header() {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-base lg:text-lg text-foreground leading-tight">
-                SD Negeri 1
+                SD Terbaik Indonesia
               </span>
               <span className="text-xs text-muted-foreground">
-                Kota Contoh
+                Madura Pamekasan
               </span>
             </div>
           </Link>
