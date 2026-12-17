@@ -1,94 +1,132 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CalendarDays, ArrowRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { id as localeId } from "date-fns/locale";
 
 interface NewsItem {
-  id: number;
+  id: string;
   title: string;
-  excerpt: string;
-  image: string;
-  date: string;
+  excerpt: string | null;
+  image_url: string | null;
+  published_at: string | null;
+  created_at: string;
   category: string;
-  slug: string;
+  slug: string | null;
 }
 
 const allNews: NewsItem[] = [
   {
-    id: 1,
-    title: "Siswa SD Negeri 1 Raih Juara Olimpiade Matematika Tingkat Kota",
+    id: "1",
+    title: "Siswa SD Terbaik Indonesia Raih Juara Olimpiade Matematika Tingkat Kota",
     excerpt: "Prestasi membanggakan diraih oleh siswa kami dalam kompetisi tingkat kota yang diikuti oleh puluhan sekolah.",
-    image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop",
-    date: "28 November 2024",
+    image_url: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop",
+    published_at: "2024-11-28",
+    created_at: "2024-11-28",
     category: "Prestasi",
     slug: "juara-olimpiade-matematika",
   },
   {
-    id: 2,
+    id: "2",
     title: "Peringatan Hari Guru Nasional 2024",
     excerpt: "Serangkaian kegiatan untuk memperingati jasa para guru dalam mencerdaskan kehidupan bangsa.",
-    image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&h=500&fit=crop",
-    date: "25 November 2024",
+    image_url: "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&h=500&fit=crop",
+    published_at: "2024-11-25",
+    created_at: "2024-11-25",
     category: "Kegiatan",
     slug: "hari-guru-nasional-2024",
   },
   {
-    id: 3,
+    id: "3",
     title: "Pengumuman Jadwal Ujian Akhir Semester",
     excerpt: "Informasi penting mengenai jadwal pelaksanaan Ujian Akhir Semester Ganjil Tahun Ajaran 2024/2025.",
-    image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=500&fit=crop",
-    date: "20 November 2024",
+    image_url: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=500&fit=crop",
+    published_at: "2024-11-20",
+    created_at: "2024-11-20",
     category: "Pengumuman",
     slug: "jadwal-uas-ganjil",
   },
   {
-    id: 4,
+    id: "4",
     title: "Kegiatan Pramuka: Perkemahan Sabtu Minggu",
     excerpt: "Siswa kelas 4-6 mengikuti kegiatan perkemahan yang penuh dengan pembelajaran dan kebersamaan.",
-    image: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&h=500&fit=crop",
-    date: "15 November 2024",
+    image_url: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&h=500&fit=crop",
+    published_at: "2024-11-15",
+    created_at: "2024-11-15",
     category: "Kegiatan",
     slug: "persami-pramuka",
   },
   {
-    id: 5,
+    id: "5",
     title: "Program Literasi: Gerakan Gemar Membaca",
     excerpt: "Meluncurkan program baru untuk meningkatkan minat baca siswa dengan berbagai kegiatan menarik.",
-    image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&h=500&fit=crop",
-    date: "10 November 2024",
-    category: "Program",
+    image_url: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&h=500&fit=crop",
+    published_at: "2024-11-10",
+    created_at: "2024-11-10",
+    category: "Akademik",
     slug: "gerakan-gemar-membaca",
   },
   {
-    id: 6,
+    id: "6",
     title: "Kunjungan ke Museum Sejarah",
     excerpt: "Siswa kelas 5 berkunjung ke Museum Sejarah dalam rangka pembelajaran di luar kelas.",
-    image: "https://images.unsplash.com/photo-1588072432836-e10032774350?w=800&h=500&fit=crop",
-    date: "5 November 2024",
+    image_url: "https://images.unsplash.com/photo-1588072432836-e10032774350?w=800&h=500&fit=crop",
+    published_at: "2024-11-05",
+    created_at: "2024-11-05",
     category: "Kegiatan",
     slug: "kunjungan-museum",
   },
 ];
 
-const categories = ["Semua", "Prestasi", "Kegiatan", "Pengumuman", "Program"];
+const categories = ["Semua", "Prestasi", "Kegiatan", "Pengumuman", "Akademik", "Informasi"];
 
 const categoryColors: Record<string, string> = {
   Prestasi: "bg-school-yellow text-foreground",
   Kegiatan: "bg-school-green text-primary-foreground",
   Pengumuman: "bg-primary text-primary-foreground",
-  Program: "bg-school-orange text-primary-foreground",
+  Akademik: "bg-school-orange text-primary-foreground",
+  Informasi: "bg-secondary text-primary-foreground",
 };
 
 const Berita = () => {
   const [activeCategory, setActiveCategory] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
+  const [news, setNews] = useState<NewsItem[]>(allNews);
+  const [loading, setLoading] = useState(true);
 
-  const filteredNews = allNews.filter((item) => {
+  useEffect(() => {
+    fetchNews();
+  }, []);
+
+  const fetchNews = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('news_articles')
+        .select('*')
+        .eq('is_published', true)
+        .order('published_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        setNews(data);
+      }
+    } catch (error) {
+      console.error('Error fetching news:', error);
+      // Keep using dummy data if fetch fails
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredNews = news.filter((item) => {
     const matchesCategory = activeCategory === "Semua" || item.category === activeCategory;
     const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+                          (item.excerpt?.toLowerCase().includes(searchQuery.toLowerCase()) || false);
     return matchesCategory && matchesSearch;
   });
 
@@ -151,7 +189,12 @@ const Berita = () => {
         {/* News Grid */}
         <section className="section-padding">
           <div className="container-school">
-            {filteredNews.length === 0 ? (
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+                <p className="text-muted-foreground mt-4">Memuat berita...</p>
+              </div>
+            ) : filteredNews.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-muted-foreground">Tidak ada berita yang ditemukan.</p>
               </div>
@@ -165,7 +208,7 @@ const Berita = () => {
                   >
                     <div className="relative overflow-hidden">
                       <img
-                        src={item.image}
+                        src={item.image_url || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop'}
                         alt={item.title}
                         className="w-full h-48 lg:h-52 object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -178,7 +221,13 @@ const Berita = () => {
                     <div className="p-5 lg:p-6">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                         <CalendarDays className="w-4 h-4" />
-                        <time>{item.date}</time>
+                        <time>
+                          {format(
+                            new Date(item.published_at || item.created_at),
+                            'dd MMMM yyyy',
+                            { locale: localeId }
+                          )}
+                        </time>
                       </div>
                       <h3 className="font-bold text-lg text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
                         <Link to={`/berita/${item.slug}`}>

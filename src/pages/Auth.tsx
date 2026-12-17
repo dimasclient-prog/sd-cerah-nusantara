@@ -56,18 +56,29 @@ const Auth = () => {
     }
 
     setIsSubmitting(true);
-    const { error } = await signIn(loginEmail, loginPassword);
-    setIsSubmitting(false);
-
-    if (error) {
-      if (error.message.includes('Invalid login credentials')) {
-        toast.error('Email atau password salah');
+    try {
+      console.log('Attempting login with:', loginEmail);
+      const { error } = await signIn(loginEmail, loginPassword);
+      
+      if (error) {
+        console.error('Login error:', error);
+        if (error.message.includes('Invalid login credentials')) {
+          toast.error('Email atau password salah. Pastikan user sudah terdaftar di Supabase.');
+        } else if (error.message.includes('Email not confirmed')) {
+          toast.error('Email belum dikonfirmasi. Cek inbox email Anda.');
+        } else {
+          toast.error('Gagal masuk: ' + error.message);
+        }
       } else {
-        toast.error('Gagal masuk: ' + error.message);
+        console.log('Login successful');
+        toast.success('Berhasil masuk!');
+        navigate('/manage');
       }
-    } else {
-      toast.success('Berhasil masuk!');
-      navigate('/');
+    } catch (err) {
+      console.error('Unexpected error:', err);
+      toast.error('Terjadi kesalahan. Cek console untuk detail.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -118,8 +129,8 @@ const Auth = () => {
               <GraduationCap className="h-8 w-8 text-primary" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">SD Negeri Contoh</CardTitle>
-          <CardDescription>Sistem Manajemen Sekolah</CardDescription>
+          <CardTitle className="text-2xl font-bold">SD Terbaik Indonesia</CardTitle>
+          <CardDescription>Madura Pamekasan - Sistem Manajemen Sekolah</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
