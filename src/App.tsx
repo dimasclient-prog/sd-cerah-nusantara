@@ -7,11 +7,16 @@ import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import PPDB from "./pages/PPDB";
 import Berita from "./pages/Berita";
+import BeritaDetail from "./pages/BeritaDetail";
 import Galeri from "./pages/Galeri";
 import Kontak from "./pages/Kontak";
 import ProfilTentang from "./pages/ProfilTentang";
+import VisiMisi from "./pages/VisiMisi";
 import StrukturOrganisasi from "./pages/StrukturOrganisasi";
+import GuruStaff from "./pages/GuruStaff";
 import Kurikulum from "./pages/Kurikulum";
+import KalenderAkademik from "./pages/KalenderAkademik";
+import JadwalPelajaran from "./pages/JadwalPelajaran";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/admin/Dashboard";
 import ManageNews from "./pages/admin/ManageNews";
@@ -36,15 +41,16 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/ppdb" element={<PPDB />} />
             <Route path="/berita" element={<Berita />} />
+            <Route path="/berita/:slug" element={<BeritaDetail />} />
             <Route path="/galeri" element={<Galeri />} />
             <Route path="/kontak" element={<Kontak />} />
             <Route path="/profil/tentang" element={<ProfilTentang />} />
-            <Route path="/profil/visi-misi" element={<ProfilTentang />} />
+            <Route path="/profil/visi-misi" element={<VisiMisi />} />
             <Route path="/profil/struktur" element={<StrukturOrganisasi />} />
-            <Route path="/profil/guru-staff" element={<ProfilTentang />} />
+            <Route path="/profil/guru-staff" element={<GuruStaff />} />
             <Route path="/akademik/kurikulum" element={<Kurikulum />} />
-            <Route path="/akademik/kalender" element={<ProfilTentang />} />
-            <Route path="/akademik/jadwal" element={<ProfilTentang />} />
+            <Route path="/akademik/kalender" element={<KalenderAkademik />} />
+            <Route path="/akademik/jadwal" element={<JadwalPelajaran />} />
             <Route path="/auth" element={<Auth />} />
             {/* Admin Routes */}
             <Route path="/manage" element={<Dashboard />} />

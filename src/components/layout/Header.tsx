@@ -10,6 +10,7 @@ const navigation = [
     href: "#",
     children: [
       { name: "Tentang Sekolah", href: "/profil/tentang" },
+      { name: "Visi & Misi", href: "/profil/visi-misi" },
       { name: "Struktur Organisasi", href: "/profil/struktur" },
       { name: "Guru & Staff", href: "/profil/guru-staff" },
     ],
@@ -19,6 +20,7 @@ const navigation = [
     href: "#",
     children: [
       { name: "Kurikulum", href: "/akademik/kurikulum" },
+      { name: "Kalender Akademik", href: "/akademik/kalender" },
       { name: "Jadwal Pelajaran", href: "/akademik/jadwal" },
     ],
   },
@@ -126,13 +128,21 @@ export function Header() {
             ))}
           </div>
 
-          {/* CTA Button */}
-          <Link
-            to="/ppdb"
-            className="hidden lg:inline-flex btn-primary text-sm"
-          >
-            Daftar PPDB
-          </Link>
+          {/* CTA Buttons */}
+          <div className="hidden lg:flex items-center gap-2">
+            <Link
+              to="/auth"
+              className="px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors"
+            >
+              Login
+            </Link>
+            <Link
+              to="/ppdb"
+              className="btn-primary text-sm"
+            >
+              Daftar PPDB
+            </Link>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
@@ -184,8 +194,15 @@ export function Header() {
                 </div>
               ))}
               <Link
+                to="/auth"
+                className="btn-outline text-center mt-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Login
+              </Link>
+              <Link
                 to="/ppdb"
-                className="btn-primary text-center mt-2"
+                className="btn-primary text-center"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Daftar PPDB
