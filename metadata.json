@@ -1,0 +1,6 @@
+{
+  "name": "SD Cerah Nusantara",
+  "description": "SD Sekolah Terbaik Indonesia adalah sekolah dasar negeri terakreditasi A yang berkomitmen memberikan pendidikan berkualitas. Info PPDB, berita, dan kegiatan sekolah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

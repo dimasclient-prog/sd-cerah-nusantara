@@ -1,60 +1,56 @@
-import { Users, GraduationCap, Award, Building2 } from "lucide-react";
-
-const stats = [
-  {
-    id: 1,
-    label: "Siswa Aktif",
-    value: "450+",
-    icon: Users,
-    color: "text-primary",
-    bgColor: "bg-primary-light",
-  },
-  {
-    id: 2,
-    label: "Tenaga Pendidik",
-    value: "28",
-    icon: GraduationCap,
-    color: "text-secondary",
-    bgColor: "bg-secondary-light",
-  },
-  {
-    id: 3,
-    label: "Prestasi",
-    value: "50+",
-    icon: Award,
-    color: "text-school-yellow",
-    bgColor: "bg-yellow-50",
-  },
-  {
-    id: 4,
-    label: "Ruang Kelas",
-    value: "18",
-    icon: Building2,
-    color: "text-school-orange",
-    bgColor: "bg-orange-50",
-  },
-];
+import { useSchoolMock } from "@/context/SchoolMockContext";
 
 export function SchoolStats() {
+  const { studentStats, staffMembers, facilities, settings } = useSchoolMock();
+
+  const totalStudents = studentStats.reduce(
+    (sum, item) => sum + item.maleCount + item.femaleCount,
+    0
+  );
+  const totalEducators = staffMembers.filter((m) => m.group !== "tendik").length;
+  const classroomFacility = facilities.find((f) =>
+    f.name.toLowerCase().includes("ruang kelas")
+  );
+  const totalClassrooms = classroomFacility ? classroomFacility.quantity : 18;
+
+  const stats = [
+    {
+      id: 1,
+      value: `${totalStudents}`,
+      label: "Siswa Aktif",
+      detail: `Kelas I sampai VI (${studentStats.reduce((s, g) => s + g.rombel, 0)} rombel)`,
+    },
+    {
+      id: 2,
+      value: `${totalEducators}`,
+      label: "Tenaga Pendidik",
+      detail: "Kepala sekolah & guru aktif",
+    },
+    {
+      id: 3,
+      value: settings.achievementsCount || "54",
+      label: "Prestasi Siswa",
+      detail: "Tingkat kabupaten & provinsi",
+    },
+    {
+      id: 4,
+      value: `${totalClassrooms}`,
+      label: "Ruang Kelas",
+      detail: "Dilengkapi sudut baca & proyektor",
+    },
+  ];
+
   return (
-    <section className="py-12 lg:py-16 bg-card">
+    <section className="py-10 lg:py-12 bg-card border-y border-border">
       <div className="container-school">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
-          {stats.map((stat, index) => (
-            <div
-              key={stat.id}
-              className="text-center animate-scale-in"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className={`w-14 h-14 lg:w-16 lg:h-16 ${stat.bgColor} rounded-2xl flex items-center justify-center mx-auto mb-3 lg:mb-4`}>
-                <stat.icon className={`w-7 h-7 lg:w-8 lg:h-8 ${stat.color}`} />
-              </div>
-              <div className="text-2xl lg:text-4xl font-bold text-foreground mb-1">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          {stats.map((stat) => (
+            <div key={stat.id} className="py-4 px-4 lg:px-8 first:pl-0 last:pr-0">
+              <div className="text-3xl lg:text-4xl font-bold text-foreground tabular-nums mb-1">
                 {stat.value}
               </div>
-              <div className="text-sm lg:text-base text-muted-foreground">
-                {stat.label}
-              </div>
+              <div className="text-sm font-semibold text-foreground">{stat.label}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{stat.detail}</div>
             </div>
           ))}
         </div>

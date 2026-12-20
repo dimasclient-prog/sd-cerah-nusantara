@@ -1,115 +1,119 @@
 import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSchoolMock } from "@/context/SchoolMockContext";
+import { SchoolImage } from "@/components/SchoolImage";
 
-interface Slide {
-  id: number;
-  image: string;
-  title: string;
-  subtitle: string;
+function renderCtaLink(
+  label: string | undefined,
+  path: string | undefined,
+  className: string,
+  withArrow = false
+) {
+  const cleanLabel = label?.trim();
+  if (!cleanLabel) return null;
+
+  const target = path?.trim() || "/";
+  const isExternal = /^https?:\/\//i.test(target);
+  const content = (
+    <>
+      <span>{cleanLabel}</span>
+      {withArrow && <ArrowRight className="w-4 h-4" />}
+    </>
+  );
+
+  if (isExternal) {
+    return (
+      <a href={target} target="_blank" rel="noopener noreferrer" className={className}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={target} className={className}>
+      {content}
+    </Link>
+  );
 }
-
-const slides: Slide[] = [
-  {
-    id: 1,
-    image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1600&h=800&fit=crop",
-    title: "Selamat Datang di SD Negeri 1",
-    subtitle: "Mendidik dengan Hati, Membangun Generasi Unggul",
-  },
-  {
-    id: 2,
-    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=1600&h=800&fit=crop",
-    title: "Pendidikan Berkualitas",
-    subtitle: "Membentuk Karakter dan Prestasi Siswa",
-  },
-  {
-    id: 3,
-    image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1600&h=800&fit=crop",
-    title: "Fasilitas Modern",
-    subtitle: "Lingkungan Belajar yang Nyaman dan Aman",
-  },
-  {
-    id: 4,
-    image: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=1600&h=800&fit=crop",
-    title: "Kegiatan Ekstrakurikuler",
-    subtitle: "Mengembangkan Bakat dan Minat Siswa",
-  },
-];
 
 export function HeroSlider() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const { heroConfig } = useSchoolMock();
+
+  const activeSlides = heroConfig.slides.filter((slide) => slide.isActive);
+  const slidesToRender = activeSlides.length > 0 ? activeSlides : heroConfig.slides.slice(0, 1);
+  const slideCount = slidesToRender.length;
+  const safeCurrentSlide = slideCount > 0 ? currentSlide % slideCount : 0;
 
   const goToSlide = useCallback((index: number) => {
-    if (isAnimating) return;
-    setIsAnimating(true);
     setCurrentSlide(index);
-    setTimeout(() => setIsAnimating(false), 500);
-  }, [isAnimating]);
+  }, []);
 
   const nextSlide = useCallback(() => {
-    goToSlide((currentSlide + 1) % slides.length);
-  }, [currentSlide, goToSlide]);
+    if (slideCount <= 1) return;
+    setCurrentSlide((prev) => (prev + 1) % slideCount);
+  }, [slideCount]);
 
   const prevSlide = useCallback(() => {
-    goToSlide((currentSlide - 1 + slides.length) % slides.length);
-  }, [currentSlide, goToSlide]);
+    if (slideCount <= 1) return;
+    setCurrentSlide((prev) => (prev - 1 + slideCount) % slideCount);
+  }, [slideCount]);
 
   useEffect(() => {
-    const timer = setInterval(nextSlide, 5000);
+    if (!heroConfig.autoplay || slideCount <= 1) return;
+    const intervalMs = Math.max(2, heroConfig.intervalSeconds || 6) * 1000;
+    const timer = setInterval(nextSlide, intervalMs);
     return () => clearInterval(timer);
-  }, [nextSlide]);
+  }, [heroConfig.autoplay, heroConfig.intervalSeconds, slideCount, nextSlide]);
+
+  if (slideCount === 0) return null;
 
   return (
-    <section className="relative h-[400px] sm:h-[500px] lg:h-[600px] overflow-hidden">
-      {/* Slides */}
-      {slides.map((slide, index) => (
+    <section className="relative h-[440px] sm:h-[520px] lg:h-[600px] overflow-hidden bg-slate-950">
+      {slidesToRender.map((slide, index) => (
         <div
           key={slide.id}
           className={cn(
-            "absolute inset-0 transition-all duration-700 ease-in-out",
-            index === currentSlide ? "opacity-100 scale-100" : "opacity-0 scale-105"
+            "absolute inset-0 transition-opacity duration-500 ease-out",
+            index === safeCurrentSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
           )}
         >
-          {/* Background Image */}
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${slide.image})` }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-foreground/80 via-foreground/50 to-transparent" />
-          </div>
+          <SchoolImage
+            src={slide.image}
+            alt={slide.title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/20" />
 
-          {/* Content */}
           <div className="relative h-full container-school flex items-center">
             <div className="max-w-2xl">
-              <h1
-                className={cn(
-                  "text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-background mb-4 lg:mb-6 leading-tight",
-                  index === currentSlide && "animate-slide-up"
-                )}
-              >
+              {slide.kicker && (
+                <p className="text-xs sm:text-sm font-medium tracking-wide text-blue-200 mb-3">
+                  {slide.kicker}
+                </p>
+              )}
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-bold text-white mb-4 lg:mb-5 leading-[1.12]">
                 {slide.title}
               </h1>
-              <p
-                className={cn(
-                  "text-lg sm:text-xl lg:text-2xl text-background/90 mb-6 lg:mb-8",
-                  index === currentSlide && "animate-slide-up animation-delay-200"
+              {slide.subtitle && (
+                <p className="text-base sm:text-lg lg:text-xl text-slate-200 mb-7 lg:mb-8 max-w-xl leading-relaxed">
+                  {slide.subtitle}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                {renderCtaLink(
+                  slide.primaryCtaLabel,
+                  slide.primaryCtaPath,
+                  "inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors whitespace-nowrap shrink-0",
+                  true
                 )}
-              >
-                {slide.subtitle}
-              </p>
-              <div
-                className={cn(
-                  "flex flex-col sm:flex-row gap-3 sm:gap-4",
-                  index === currentSlide && "animate-slide-up animation-delay-300"
+                {renderCtaLink(
+                  slide.secondaryCtaLabel,
+                  slide.secondaryCtaPath,
+                  "inline-flex items-center justify-center border border-white/40 text-white font-semibold px-6 py-3 rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
                 )}
-              >
-                <a href="/ppdb" className="btn-primary text-center">
-                  Daftar PPDB Sekarang
-                </a>
-                <a href="/profil/tentang" className="btn-outline border-background text-background hover:bg-background hover:text-foreground text-center">
-                  Tentang Kami
-                </a>
               </div>
             </div>
           </div>
@@ -117,37 +121,46 @@ export function HeroSlider() {
       ))}
 
       {/* Navigation Arrows */}
-      <button
-        onClick={prevSlide}
-        className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 bg-background/20 backdrop-blur-sm rounded-full flex items-center justify-center text-background hover:bg-background/30 transition-colors"
-        aria-label="Previous slide"
-      >
-        <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6" />
-      </button>
-      <button
-        onClick={nextSlide}
-        className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 bg-background/20 backdrop-blur-sm rounded-full flex items-center justify-center text-background hover:bg-background/30 transition-colors"
-        aria-label="Next slide"
-      >
-        <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
-      </button>
-
-      {/* Dots */}
-      <div className="absolute bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {slides.map((_, index) => (
+      {heroConfig.showArrows && slideCount > 1 && (
+        <>
           <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={cn(
-              "w-2.5 h-2.5 rounded-full transition-all duration-300",
-              index === currentSlide
-                ? "bg-background w-8"
-                : "bg-background/50 hover:bg-background/70"
-            )}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
+            type="button"
+            onClick={prevSlide}
+            className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-slate-950/40 backdrop-blur-sm border border-white/20 rounded-full items-center justify-center text-white hover:bg-slate-950/65 transition-colors"
+            aria-label="Slide sebelumnya"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={nextSlide}
+            className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-slate-950/40 backdrop-blur-sm border border-white/20 rounded-full items-center justify-center text-white hover:bg-slate-950/65 transition-colors"
+            aria-label="Slide berikutnya"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
+      )}
+
+      {/* Slide Indicators */}
+      {heroConfig.showIndicators && slideCount > 1 && (
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          {slidesToRender.map((slide, index) => (
+            <button
+              type="button"
+              key={slide.id}
+              onClick={() => goToSlide(index)}
+              className={cn(
+                "h-2 rounded-full transition-all duration-200",
+                index === safeCurrentSlide
+                  ? "bg-white w-8"
+                  : "bg-white/45 w-2 hover:bg-white/75"
+              )}
+              aria-label={`Pilih slide ${index + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

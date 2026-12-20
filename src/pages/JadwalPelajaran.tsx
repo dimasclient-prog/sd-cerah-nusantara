@@ -3,6 +3,8 @@ import { Footer } from "@/components/layout/Footer";
 import { Clock, Download, Info } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { PageGuard, PageCustomSection } from "@/components/PageGuard";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 type Hari = "Senin" | "Selasa" | "Rabu" | "Kamis" | "Jumat" | "Sabtu";
 
@@ -305,28 +307,32 @@ const getMapelColor = (mapel: string) => {
 const JadwalPelajaran = () => {
   const [selectedKelas, setSelectedKelas] = useState(0);
   const kelas = dataKelas[selectedKelas];
+  const { title, description } = usePageMeta(
+    "/akademik/jadwal",
+    "Jadwal Pelajaran",
+    "Jadwal kegiatan belajar mengajar SD Cerah Nusantara"
+  );
 
   // Filter rows without istirahat for display (we'll handle them inline)
   const rows = jamPelajaran;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
+    <PageGuard path="/akademik/jadwal">
+      <div className="min-h-screen flex flex-col">
+        <Header />
 
-      <main className="flex-1">
-        {/* Hero */}
-        <section className="bg-gradient-hero py-16 lg:py-20">
-          <div className="container-school">
-            <div className="max-w-2xl mx-auto text-center">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-background mb-4">
-                Jadwal Pelajaran
-              </h1>
-              <p className="text-lg text-background/90">
-                Jadwal kegiatan belajar mengajar SD Cerah Nusantara TA 2024/2025
-              </p>
+        <main className="flex-1">
+          {/* Hero */}
+          <section className="bg-gradient-hero py-16 lg:py-20">
+            <div className="container-school">
+              <div className="max-w-2xl mx-auto text-center">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-background mb-4">
+                  {title}
+                </h1>
+                <p className="text-lg text-background/90">{description}</p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
         {/* Info */}
         <section className="py-8 bg-muted/50 border-b border-border">
@@ -488,10 +494,12 @@ const JadwalPelajaran = () => {
             </div>
           </div>
         </section>
+        <PageCustomSection path="/akademik/jadwal" />
       </main>
 
       <Footer />
     </div>
+    </PageGuard>
   );
 };
 

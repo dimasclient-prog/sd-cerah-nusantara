@@ -1,10 +1,42 @@
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { MapPin, Phone, Mail, Clock, Send, MessageCircle } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Send,
+  CheckCircle2,
+  Instagram,
+  Facebook,
+  Youtube,
+  MessageCircle,
+  Globe,
+  ExternalLink,
+} from "lucide-react";
+import { toast } from "sonner";
+import { useSchoolMock } from "@/context/SchoolMockContext";
+import { SCHOOL_IMAGES } from "@/data/mockSchoolData";
+import { SchoolImage } from "@/components/SchoolImage";
+import { PageGuard, PageCustomSection } from "@/components/PageGuard";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const Kontak = () => {
+  const { settings } = useSchoolMock();
+  const { title, description } = usePageMeta(
+    "/kontak",
+    "Hubungi Kami",
+    `Layanan informasi orang tua, calon siswa, dan masyarakat ${settings.schoolName}`
+  );
+
+  const socialLinks = [
+    { label: "Instagram", href: settings.instagramUrl, icon: Instagram },
+    { label: "Facebook", href: settings.facebookUrl, icon: Facebook },
+    { label: "YouTube", href: settings.youtubeUrl, icon: Youtube },
+    { label: "TikTok", href: settings.tiktokUrl, icon: Globe },
+    { label: "WhatsApp", href: settings.whatsappUrl, icon: MessageCircle },
+  ].filter((item) => /^https?:\/\//i.test(item.href?.trim() || ""));
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -12,62 +44,63 @@ const Kontak = () => {
     subject: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Pesan Terkirim!",
-      description: "Terima kasih telah menghubungi kami. Kami akan segera merespons pesan Anda.",
-    });
-    
+    toast.success("Pesan berhasil dikirim! (Simulasi Mockup)");
+    setSubmitted(true);
     setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
-    setIsSubmitting(false);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-hero py-16 lg:py-20">
-          <div className="container-school">
-            <div className="max-w-2xl mx-auto text-center">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-background mb-4">
-                Hubungi Kami
-              </h1>
-              <p className="text-lg text-background/90">
-                Silakan hubungi kami untuk informasi lebih lanjut tentang sekolah
-              </p>
-            </div>
-          </div>
-        </section>
+    <PageGuard path="/kontak">
+      <div className="min-h-screen flex flex-col">
+        <Header />
 
-        {/* Contact Section */}
+        <main className="flex-1">
+          <section className="bg-gradient-hero py-14 lg:py-20">
+            <div className="container-school">
+              <div className="max-w-2xl mx-auto text-center">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                  {title}
+                </h1>
+                <p className="text-lg text-blue-100">{description}</p>
+              </div>
+            </div>
+          </section>
+
         <section className="section-padding">
           <div className="container-school">
             <div className="grid lg:grid-cols-2 gap-12">
-              {/* Contact Form */}
-              <div className="animate-slide-in-left">
+              <div>
                 <h2 className="section-title mb-2">Kirim Pesan</h2>
-                <p className="section-subtitle mb-8">
-                  Isi formulir di bawah ini dan kami akan segera menghubungi Anda
+                <p className="section-subtitle mb-6">
+                  Isi formulir di bawah ini untuk pertanyaan seputar PPDB maupun akademik
                 </p>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid sm:grid-cols-2 gap-5">
+                {submitted && (
+                  <div className="mb-6 p-4 rounded-xl bg-secondary-light border border-secondary/20 flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+                    <div className="text-sm">
+                      <p className="font-semibold text-foreground">Pesan diterima</p>
+                      <p className="text-muted-foreground">
+                        Terima kasih telah menghubungi {settings.schoolName}. Tim tata usaha kami akan merespons pada jam kerja.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
+                      <label htmlFor="name" className="block text-sm font-medium text-foreground mb-1.5">
                         Nama Lengkap *
                       </label>
                       <input
@@ -77,12 +110,12 @@ const Kontak = () => {
                         value={formData.name}
                         onChange={handleChange}
                         required
-                        className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
-                        placeholder="Masukkan nama Anda"
+                        className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        placeholder="Nama orang tua / pengirim"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+                      <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
                         Email *
                       </label>
                       <input
@@ -92,16 +125,16 @@ const Kontak = () => {
                         value={formData.email}
                         onChange={handleChange}
                         required
-                        className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
-                        placeholder="email@contoh.com"
+                        className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        placeholder="nama@email.com"
                       />
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-5">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-foreground mb-2">
-                        Nomor Telepon
+                      <label htmlFor="phone" className="block text-sm font-medium text-foreground mb-1.5">
+                        Nomor Telepon / WhatsApp
                       </label>
                       <input
                         type="tel"
@@ -109,12 +142,12 @@ const Kontak = () => {
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                        className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                         placeholder="08xxxxxxxxxx"
                       />
                     </div>
                     <div>
-                      <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-2">
+                      <label htmlFor="subject" className="block text-sm font-medium text-foreground mb-1.5">
                         Subjek *
                       </label>
                       <select
@@ -123,19 +156,19 @@ const Kontak = () => {
                         value={formData.subject}
                         onChange={handleChange}
                         required
-                        className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                        className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         <option value="">Pilih Subjek</option>
                         <option value="ppdb">Informasi PPDB</option>
                         <option value="akademik">Informasi Akademik</option>
-                        <option value="kerjasama">Kerjasama</option>
+                        <option value="kerjasama">Kerjasama & Kunjungan</option>
                         <option value="lainnya">Lainnya</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-foreground mb-1.5">
                       Pesan *
                     </label>
                     <textarea
@@ -145,117 +178,94 @@ const Kontak = () => {
                       onChange={handleChange}
                       required
                       rows={5}
-                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"
-                      placeholder="Tulis pesan Anda di sini..."
+                      className="w-full px-4 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                      placeholder="Tulis pertanyaan atau pesan Anda..."
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      "Mengirim..."
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        Kirim Pesan
-                      </>
-                    )}
+                  <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2">
+                    <Send className="w-4 h-4" />
+                    Kirim Pesan
                   </button>
                 </form>
               </div>
 
-              {/* Contact Info */}
-              <div className="animate-slide-in-right">
+              <div className="space-y-4">
                 <h2 className="section-title mb-2">Informasi Kontak</h2>
-                <p className="section-subtitle mb-8">
-                  Anda juga dapat menghubungi kami melalui:
+                <p className="section-subtitle mb-6">
+                  Saluran resmi komunikasi {settings.schoolName}
                 </p>
 
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border">
-                    <div className="w-12 h-12 bg-primary-light rounded-xl flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-1">Alamat</h4>
-                      <p className="text-muted-foreground">
-                        Jl. Pendidikan No. 123, Kelurahan Contoh,<br />
-                        Kecamatan Contoh, Kota Contoh 12345
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border">
-                    <div className="w-12 h-12 bg-secondary-light rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Phone className="w-6 h-6 text-secondary" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-1">Telepon</h4>
-                      <a href="tel:+62211234567" className="text-muted-foreground hover:text-primary transition-colors">
-                        (021) 123-4567
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border">
-                    <div className="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Mail className="w-6 h-6 text-school-yellow" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-1">Email</h4>
-                      <a href="mailto:info@sdnegeri1.sch.id" className="text-muted-foreground hover:text-primary transition-colors">
-                        info@sdnegeri1.sch.id
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border">
-                    <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Clock className="w-6 h-6 text-school-orange" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-1">Jam Operasional</h4>
-                      <p className="text-muted-foreground">
-                        Senin - Sabtu: 07:00 - 14:00 WIB
-                      </p>
-                    </div>
+                <div className="flex items-start gap-4 p-4 bg-card rounded-xl border border-border">
+                  <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground mb-0.5">Alamat</h4>
+                    <p className="text-sm text-muted-foreground">{settings.address}</p>
                   </div>
                 </div>
 
-                <a
-                  href="https://wa.me/6281234567890"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-secondary w-full flex items-center justify-center gap-2"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  Chat via WhatsApp
-                </a>
+                <div className="flex items-start gap-4 p-4 bg-card rounded-xl border border-border">
+                  <Phone className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground mb-0.5">Telepon</h4>
+                    <p className="text-sm text-muted-foreground tabular-nums">{settings.phone}</p>
+                  </div>
+                </div>
 
-                {/* Map */}
-                <div className="mt-8 rounded-2xl overflow-hidden border border-border">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.4!2d106.85!3d-6.2!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMTInMDAuMCJTIDEwNsKwNTEnMDAuMCJF!5e0!3m2!1sen!2sid!4v1"
-                    width="100%"
-                    height="250"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title="Lokasi SD Negeri 1"
+                <div className="flex items-start gap-4 p-4 bg-card rounded-xl border border-border">
+                  <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground mb-0.5">Email</h4>
+                    <p className="text-sm text-muted-foreground">{settings.email}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4 p-4 bg-card rounded-xl border border-border">
+                  <Clock className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground mb-0.5">Jam Operasional</h4>
+                    <p className="text-sm text-muted-foreground">{settings.operatingHours}</p>
+                  </div>
+                </div>
+
+                {socialLinks.length > 0 && (
+                  <div className="p-4 bg-card rounded-xl border border-border space-y-3">
+                    <h4 className="font-semibold text-sm text-foreground">Media Sosial Resmi</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {socialLinks.map((item) => (
+                        <a
+                          key={item.label}
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs font-medium text-foreground hover:border-primary hover:text-primary transition-colors"
+                        >
+                          <item.icon className="w-4 h-4" />
+                          <span>{item.label}</span>
+                          <ExternalLink className="w-3 h-3 opacity-60" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-2xl overflow-hidden border border-border aspect-[16/9] bg-muted mt-4">
+                  <SchoolImage
+                    src={SCHOOL_IMAGES.campus}
+                    alt={`Lokasi ${settings.schoolName}`}
+                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
             </div>
           </div>
         </section>
+        <PageCustomSection path="/kontak" />
       </main>
-      
+
       <Footer />
     </div>
+    </PageGuard>
   );
 };
 

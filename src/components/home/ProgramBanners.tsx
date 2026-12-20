@@ -1,85 +1,66 @@
 import { Link } from "react-router-dom";
-import { 
-  Palette, 
-  BookOpen, 
-  Leaf, 
-  Trophy,
-  ArrowRight
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const programs = [
   {
-    id: 1,
+    id: "01",
     title: "Ekstrakurikuler",
-    description: "Pramuka, Seni, Olahraga, dan lebih banyak lagi",
-    icon: Palette,
+    description: "Pramuka, seni angklung, tari daerah, olahraga prestasi, dan klub sains.",
     href: "/program/ekstrakurikuler",
-    color: "bg-school-blue",
-    lightColor: "bg-school-blue-light",
   },
   {
-    id: 2,
+    id: "02",
     title: "Program Literasi",
-    description: "Membaca dan menulis untuk masa depan",
-    icon: BookOpen,
+    description: "Pembiasaan membaca 15 menit pagi, sudut baca kelas, dan Jumat bercerita.",
     href: "/program/literasi",
-    color: "bg-school-green",
-    lightColor: "bg-school-green-light",
   },
   {
-    id: 3,
-    title: "Adiwiyata",
-    description: "Sekolah peduli lingkungan",
-    icon: Leaf,
+    id: "03",
+    title: "Sekolah Adiwiyata",
+    description: "Kebun organik siswa, bank sampah cilik, dan pembiasaan peduli lingkungan.",
     href: "/program/adiwiyata",
-    color: "bg-school-yellow",
-    lightColor: "bg-yellow-50",
   },
   {
-    id: 4,
+    id: "04",
     title: "Prestasi Siswa",
-    description: "Kebanggaan sekolah kami",
-    icon: Trophy,
+    description: "Pembinaan intensif OSN Matematika & IPA, FLS2N seni, dan O2SN olahraga.",
     href: "/program/prestasi",
-    color: "bg-school-orange",
-    lightColor: "bg-orange-50",
   },
 ];
 
 export function ProgramBanners() {
   return (
-    <section className="section-padding bg-muted/50">
+    <section className="section-padding bg-muted/40">
       <div className="container-school">
-        <div className="text-center mb-10 lg:mb-12">
-          <h2 className="section-title">Program & Kegiatan</h2>
-          <p className="section-subtitle max-w-2xl mx-auto">
-            Berbagai program unggulan untuk mengembangkan potensi siswa secara holistik
+        <div className="max-w-2xl mb-10">
+          <h2 className="section-title">Program &amp; Kegiatan Unggulan</h2>
+          <p className="section-subtitle">
+            Mengembangkan karakter, literasi, kepedulian lingkungan, dan prestasi setiap siswa
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-          {programs.map((program, index) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {programs.map((program) => (
             <Link
               key={program.id}
               to={program.href}
-              className="card-school group animate-slide-up"
-              style={{ animationDelay: `${index * 100}ms` }}
+              className="card-school group p-6 flex flex-col justify-between"
             >
-              <div className="p-6">
-                <div className={`w-14 h-14 ${program.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                  <program.icon className="w-7 h-7 text-primary-foreground" />
-                </div>
+              <div>
+                <span className="inline-block font-mono text-xs font-semibold text-primary tabular-nums mb-4">
+                  {program.id}.
+                </span>
                 <h3 className="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
                   {program.title}
                 </h3>
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-5">
                   {program.description}
                 </p>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                  Selengkapnya
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </span>
               </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                Detail Program
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </span>
             </Link>
           ))}
         </div>

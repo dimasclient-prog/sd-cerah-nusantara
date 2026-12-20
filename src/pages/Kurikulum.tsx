@@ -2,6 +2,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Book, GraduationCap, Users, Target, CheckCircle, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageGuard, PageCustomSection } from "@/components/PageGuard";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const mataPelajaran = [
   { nama: "Pendidikan Agama dan Budi Pekerti", jam: 4 },
@@ -48,19 +50,24 @@ const profilPelajar = [
 ];
 
 const Kurikulum = () => {
+  const { title, description } = usePageMeta(
+    "/akademik/kurikulum",
+    "Kurikulum Sekolah",
+    "SD Cerah Nusantara menerapkan Kurikulum Merdeka untuk memberikan pembelajaran yang berpusat pada siswa"
+  );
+
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">
-        <div className="container-school text-center">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">Kurikulum Sekolah</h1>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto">
-            SD Negeri 1 Contoh menerapkan Kurikulum Merdeka untuk memberikan pembelajaran yang berpusat pada siswa
-          </p>
-        </div>
-      </section>
+    <PageGuard path="/akademik/kurikulum">
+      <div className="min-h-screen bg-background">
+        <Header />
+
+        {/* Hero Section */}
+        <section className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground py-16">
+          <div className="container-school text-center">
+            <h1 className="text-3xl md:text-4xl font-bold mb-4">{title}</h1>
+            <p className="text-lg opacity-90 max-w-2xl mx-auto">{description}</p>
+          </div>
+        </section>
 
       {/* Tentang Kurikulum Merdeka */}
       <section className="section-padding">
@@ -233,8 +240,10 @@ const Kurikulum = () => {
         </div>
       </section>
 
+      <PageCustomSection path="/akademik/kurikulum" />
       <Footer />
     </div>
+    </PageGuard>
   );
 };
 

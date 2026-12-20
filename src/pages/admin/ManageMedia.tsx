@@ -1,90 +1,70 @@
-import AdminLayout from '@/components/admin/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Upload, Image, FileText, Film } from 'lucide-react';
+import AdminLayout from "@/components/admin/AdminLayout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Image, FileText } from "lucide-react";
+import { useSchoolMock } from "@/context/SchoolMockContext";
+import { SchoolImage } from "@/components/SchoolImage";
 
 const ManageMedia = () => {
+  const { gallery } = useSchoolMock();
+
   return (
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Kelola Media</h1>
+          <h1 className="text-3xl font-bold text-foreground">Library Media</h1>
           <p className="text-muted-foreground mt-1">
-            Upload dan kelola file media
+            Aset foto lokal yang digunakan pada website mockup
           </p>
         </div>
 
-        <Card className="border-border/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5" />
-              Upload Media
-            </CardTitle>
-            <CardDescription>
-              Fitur upload media akan segera tersedia
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="border-2 border-dashed border-border rounded-lg p-12 text-center">
-              <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground mb-2">
-                Tarik file ke sini atau klik untuk upload
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Format yang didukung: JPG, PNG, GIF, PDF, DOC
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="border-border/50">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card className="border-border">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-primary/10 rounded-lg">
                   <Image className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">0</p>
-                  <p className="text-sm text-muted-foreground">Gambar</p>
+                  <p className="text-2xl font-bold text-foreground tabular-nums">{gallery.length}</p>
+                  <p className="text-sm text-muted-foreground">Aset Foto Aktif</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-          <Card className="border-border/50">
+          <Card className="border-border">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-secondary/10 rounded-lg">
                   <FileText className="h-6 w-6 text-secondary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">0</p>
-                  <p className="text-sm text-muted-foreground">Dokumen</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-border/50">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-school-orange/10 rounded-lg">
-                  <Film className="h-6 w-6 text-school-orange" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">0</p>
-                  <p className="text-sm text-muted-foreground">Video</p>
+                  <p className="text-2xl font-bold text-foreground tabular-nums">3</p>
+                  <p className="text-sm text-muted-foreground">Dokumen Panduan PPDB</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
-            <CardTitle>Library Media</CardTitle>
+            <CardTitle>Koleksi Foto Sekolah</CardTitle>
+            <CardDescription>Aset gambar tersimpan secara lokal di aplikasi mockup</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-center py-12 text-muted-foreground">
-              Belum ada file yang diupload
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {gallery.map((item) => (
+                <div key={item.id} className="space-y-1.5">
+                  <div className="aspect-square rounded-lg overflow-hidden border border-border bg-muted">
+                    <SchoolImage
+                      src={item.image_url}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <p className="text-xs font-medium text-foreground truncate">{item.title}</p>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

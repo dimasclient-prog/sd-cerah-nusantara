@@ -1,70 +1,50 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import AdminLayout from '@/components/admin/AdminLayout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, Search, Image as ImageIcon } from 'lucide-react';
+import { useState } from "react";
+import AdminLayout from "@/components/admin/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { useSchoolMock } from "@/context/SchoolMockContext";
+import { SCHOOL_IMAGES, type GalleryImage } from "@/data/mockSchoolData";
+import { SchoolImage } from "@/components/SchoolImage";
 
-interface GalleryImage {
-  id: string;
-  title: string;
-  description: string | null;
-  image_url: string;
-  category: string;
-  is_published: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-const categories = ['Kelas', 'Kegiatan', 'Prestasi', 'Fasilitas', 'Lainnya'];
+const categories = ["Kampus", "Kelas", "Kegiatan", "Prestasi", "Ekstrakurikuler", "Seni Budaya"];
 
 const ManageGallery = () => {
-  const [images, setImages] = useState<GalleryImage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const { gallery, addGallery, updateGallery, deleteGallery } = useSchoolMock();
+  const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingImage, setEditingImage] = useState<GalleryImage | null>(null);
 
-  // Form state
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [category, setCategory] = useState('Kegiatan');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState(SCHOOL_IMAGES.campus);
+  const [category, setCategory] = useState("Kegiatan");
   const [isPublished, setIsPublished] = useState(true);
 
-  const fetchImages = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('gallery_images')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setImages(data || []);
-    } catch (error) {
-      console.error('Error fetching images:', error);
-      toast.error('Gagal memuat galeri');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchImages();
-  }, []);
-
   const resetForm = () => {
-    setTitle('');
-    setDescription('');
-    setImageUrl('');
-    setCategory('Kegiatan');
+    setTitle("");
+    setDescription("");
+    setImageUrl(SCHOOL_IMAGES.campus);
+    setCategory("Kegiatan");
     setIsPublished(true);
     setEditingImage(null);
   };
@@ -72,75 +52,50 @@ const ManageGallery = () => {
   const openEditDialog = (image: GalleryImage) => {
     setEditingImage(image);
     setTitle(image.title);
-    setDescription(image.description || '');
+    setDescription(image.description);
     setImageUrl(image.image_url);
     setCategory(image.category);
     setIsPublished(image.is_published);
     setIsDialogOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!title.trim() || !imageUrl.trim()) {
-      toast.error('Judul dan URL gambar wajib diisi');
+    if (!title.trim()) {
+      toast.error("Judul wajib diisi");
       return;
     }
 
-    try {
-      const imageData = {
+    if (editingImage) {
+      updateGallery(editingImage.id, {
         title: title.trim(),
-        description: description.trim() || null,
-        image_url: imageUrl.trim(),
+        description: description.trim(),
+        image_url: imageUrl,
         category,
         is_published: isPublished,
-      };
-
-      if (editingImage) {
-        const { error } = await supabase
-          .from('gallery_images')
-          .update(imageData)
-          .eq('id', editingImage.id);
-
-        if (error) throw error;
-        toast.success('Gambar berhasil diperbarui');
-      } else {
-        const { error } = await supabase
-          .from('gallery_images')
-          .insert([imageData]);
-
-        if (error) throw error;
-        toast.success('Gambar berhasil ditambahkan');
-      }
-
-      setIsDialogOpen(false);
-      resetForm();
-      fetchImages();
-    } catch (error) {
-      console.error('Error saving image:', error);
-      toast.error('Gagal menyimpan gambar');
+      });
+      toast.success("Foto galeri berhasil diperbarui");
+    } else {
+      addGallery({
+        title: title.trim(),
+        description: description.trim(),
+        image_url: imageUrl,
+        category,
+        is_published: isPublished,
+      });
+      toast.success("Foto galeri berhasil ditambahkan");
     }
+
+    setIsDialogOpen(false);
+    resetForm();
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Yakin ingin menghapus gambar ini?')) return;
-
-    try {
-      const { error } = await supabase
-        .from('gallery_images')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-      toast.success('Gambar berhasil dihapus');
-      fetchImages();
-    } catch (error) {
-      console.error('Error deleting image:', error);
-      toast.error('Gagal menghapus gambar');
-    }
+  const handleDelete = (id: string) => {
+    deleteGallery(id);
+    toast.success("Foto berhasil dihapus");
   };
 
-  const filteredImages = images.filter(
+  const filteredImages = gallery.filter(
     (image) =>
       image.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       image.category.toLowerCase().includes(searchQuery.toLowerCase())
@@ -153,33 +108,36 @@ const ManageGallery = () => {
           <div>
             <h1 className="text-3xl font-bold text-foreground">Kelola Galeri</h1>
             <p className="text-muted-foreground mt-1">
-              Tambah, edit, dan hapus gambar galeri
+              Tambah, edit, dan atur visibilitas foto galeri mockup
             </p>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={(open) => {
-            setIsDialogOpen(open);
-            if (!open) resetForm();
-          }}>
+          <Dialog
+            open={isDialogOpen}
+            onOpenChange={(open) => {
+              setIsDialogOpen(open);
+              if (!open) resetForm();
+            }}
+          >
             <DialogTrigger asChild>
               <Button className="gap-2">
                 <Plus className="h-4 w-4" />
-                Tambah Gambar
+                Tambah Foto
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
                 <DialogTitle>
-                  {editingImage ? 'Edit Gambar' : 'Tambah Gambar Baru'}
+                  {editingImage ? "Edit Foto Galeri" : "Tambah Foto Galeri"}
                 </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Judul</Label>
+                  <Label htmlFor="title">Judul Foto *</Label>
                   <Input
                     id="title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Judul gambar"
+                    placeholder="Judul kegiatan"
                     required
                   />
                 </div>
@@ -189,19 +147,25 @@ const ManageGallery = () => {
                     id="description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Deskripsi gambar (opsional)"
+                    placeholder="Keterangan singkat foto"
                     rows={2}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="imageUrl">URL Gambar</Label>
-                  <Input
-                    id="imageUrl"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://example.com/image.jpg"
-                    required
-                  />
+                  <Label htmlFor="imageUrl">Pilih Foto</Label>
+                  <Select value={imageUrl} onValueChange={setImageUrl}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={SCHOOL_IMAGES.campus}>Halaman Kampus</SelectItem>
+                      <SelectItem value={SCHOOL_IMAGES.classroom}>Kegiatan Kelas</SelectItem>
+                      <SelectItem value={SCHOOL_IMAGES.olympiad}>Olimpiade Matematika</SelectItem>
+                      <SelectItem value={SCHOOL_IMAGES.library}>Perpustakaan Nusantara</SelectItem>
+                      <SelectItem value={SCHOOL_IMAGES.scouts}>Kebun Organik Pramuka</SelectItem>
+                      <SelectItem value={SCHOOL_IMAGES.arts}>Seni Angklung & Batik</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="category">Kategori</Label>
@@ -218,109 +182,88 @@ const ManageGallery = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="published">Publikasikan</Label>
+                <div className="flex items-center space-x-2">
                   <Switch
                     id="published"
                     checked={isPublished}
                     onCheckedChange={setIsPublished}
                   />
+                  <Label htmlFor="published">Tampilkan di galeri publik</Label>
                 </div>
-                <div className="flex gap-2 pt-4">
-                  <Button type="submit" className="flex-1">
-                    {editingImage ? 'Simpan Perubahan' : 'Tambah Gambar'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setIsDialogOpen(false);
-                      resetForm();
-                    }}
-                  >
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Batal
                   </Button>
+                  <Button type="submit">{editingImage ? "Perbarui" : "Simpan"}</Button>
                 </div>
               </form>
             </DialogContent>
           </Dialog>
         </div>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Search className="h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Cari gambar..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="max-w-sm"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <CardTitle>Daftar Foto ({filteredImages.length})</CardTitle>
+              <div className="flex items-center gap-2">
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Cari foto..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="max-w-xs"
+                />
+              </div>
             </div>
           </CardHeader>
           <CardContent>
-            {loading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-              </div>
-            ) : filteredImages.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                Belum ada gambar di galeri
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {filteredImages.map((image) => (
-                  <div
-                    key={image.id}
-                    className="group relative aspect-square rounded-lg overflow-hidden border border-border bg-muted"
-                  >
-                    {image.image_url ? (
-                      <img
-                        src={image.image_url}
-                        alt={image.title}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.src = '/placeholder.svg';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ImageIcon className="h-8 w-8 text-muted-foreground" />
-                      </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredImages.map((image) => (
+                <div
+                  key={image.id}
+                  className="border border-border rounded-xl overflow-hidden bg-card"
+                >
+                  <div className="aspect-[4/3] bg-muted overflow-hidden">
+                    <SchoolImage
+                      src={image.image_url}
+                      alt={image.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                      <span className="font-semibold text-primary">{image.category}</span>
+                      <span>{image.is_published ? "Tampil" : "Tersembunyi"}</span>
+                    </div>
+                    <h3 className="font-semibold text-foreground truncate">{image.title}</h3>
+                    {image.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
+                        {image.description}
+                      </p>
                     )}
-                    <div className="absolute inset-0 bg-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="flex justify-end gap-1 mt-3 pt-2 border-t border-border">
                       <Button
-                        variant="secondary"
-                        size="icon"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => openEditDialog(image)}
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                       <Button
-                        variant="destructive"
-                        size="icon"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleDelete(image.id)}
+                        className="text-destructive hover:text-destructive"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 mr-1" />
+                        Hapus
                       </Button>
                     </div>
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-foreground/80 to-transparent p-2">
-                      <p className="text-background text-sm font-medium truncate">
-                        {image.title}
-                      </p>
-                      <p className="text-background/70 text-xs">{image.category}</p>
-                    </div>
-                    {!image.is_published && (
-                      <div className="absolute top-2 right-2">
-                        <span className="px-2 py-0.5 bg-muted text-muted-foreground text-xs rounded-full">
-                          Draft
-                        </span>
-                      </div>
-                    )}
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>

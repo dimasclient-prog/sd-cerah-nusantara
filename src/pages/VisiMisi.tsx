@@ -1,6 +1,8 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Eye, Target, CheckCircle2, Star, Lightbulb, Heart, Globe, Users, Leaf } from "lucide-react";
+import { Target, CheckCircle2, Star, Lightbulb, Heart, Globe, Users, Leaf } from "lucide-react";
+import { PageGuard, PageCustomSection } from "@/components/PageGuard";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const misi = [
   {
@@ -53,33 +55,35 @@ const nilaiUtama = [
 ];
 
 const VisiMisi = () => {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
+  const { title, description } = usePageMeta(
+    "/profil/visi-misi",
+    "Visi & Misi",
+    "Arah dan tujuan SD Cerah Nusantara dalam membentuk generasi unggul"
+  );
 
-      <main className="flex-1">
-        {/* Hero */}
-        <section className="bg-gradient-hero py-16 lg:py-20">
-          <div className="container-school">
-            <div className="max-w-2xl mx-auto text-center">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-background mb-4">
-                Visi & Misi
-              </h1>
-              <p className="text-lg text-background/90">
-                Arah dan tujuan SD Cerah Nusantara dalam membentuk generasi unggul
-              </p>
+  return (
+    <PageGuard path="/profil/visi-misi">
+      <div className="min-h-screen flex flex-col">
+        <Header />
+
+        <main className="flex-1">
+          {/* Hero */}
+          <section className="bg-gradient-hero py-16 lg:py-20">
+            <div className="container-school">
+              <div className="max-w-2xl mx-auto text-center">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-background mb-4">
+                  {title}
+                </h1>
+                <p className="text-lg text-background/90">{description}</p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
         {/* Visi */}
         <section className="section-padding">
           <div className="container-school">
             <div className="max-w-4xl mx-auto">
               <div className="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-3xl p-10 md:p-14 text-center animate-scale-in">
-                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Eye className="w-10 h-10 text-primary" />
-                </div>
                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Visi Sekolah</h2>
                 <blockquote className="text-xl md:text-2xl font-semibold text-primary leading-relaxed italic">
                   "Mewujudkan sekolah yang unggul dalam prestasi, berkarakter mulia, beriman, dan
@@ -173,10 +177,12 @@ const VisiMisi = () => {
             </div>
           </div>
         </section>
+        <PageCustomSection path="/profil/visi-misi" />
       </main>
 
       <Footer />
     </div>
+    </PageGuard>
   );
 };
 
